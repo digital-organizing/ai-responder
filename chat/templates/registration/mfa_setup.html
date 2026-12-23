@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% comment %}
+Set up or turn off the two-factor login of the logged-in user (core/mfa.py).
+Without the analytics scripts, as the page shows the secret.
+{% endcomment %}
+{% block analytics %}{% endblock %}
+
+{% block content %}
+<h2>{% trans "Zwei-Faktor-Authentifizierung" %}</h2>
+
+{% for message in messages %}
+<p class="notice">{{ message }}</p>
+{% endfor %}
+
+{% if active %}
+<p>{% trans "Die Zwei-Faktor-Authentifizierung ist eingeschaltet. Beim Anmelden braucht es nach dem Passwort zusätzlich den Code aus Ihrer Authenticator-App." %}</p>
+{% if required %}
+<p>{% trans "Sie ist für alle Konten vorgeschrieben. Wer das Handy verloren hat, meldet sich beim Support." %}</p>
+{% else %}
+<p>{% trans "Zum Ausschalten den aktuellen Code eingeben. Wer das Handy verloren hat, meldet sich beim Support." %}</p>
+<form method="post" id="mfa-disable">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">{% trans "Ausschalten" %}</button>
+</form>
+{% endif %}
+{% else %}
+<p>{% trans "Mit der Zwei-Faktor-Authentifizierung braucht es zum Anmelden nebst dem Passwort einen Code aus einer Authenticator-App auf Ihrem Handy, zum Beispiel Google Authenticator, Microsoft Authenticator, 1Password oder Aegis." %}</p>
+{% if required %}
+<p><strong>{% trans "Sie ist für alle Konten vorgeschrieben: Bitte richten Sie sie jetzt ein, um weiterzuarbeiten." %}</strong></p>
+{% else %}
+<p>{% trans "Sie ist freiwillig." %}</p>
+{% endif %}
+<ol>
+  <li>{% trans "In der Authenticator-App einen neuen Eintrag hinzufügen und diesen QR-Code scannen." %}</li>
+  <li>{% trans "Den 6-stelligen Code, den die App anzeigt, unten eingeben und bestätigen." %}</li>
+</ol>
+<div style="background: white; padding: 12px; width: 216px">{{ qr_svg|safe }}</div>
+<p>
+  {% trans "Ohne Kamera diesen Schlüssel von Hand eingeben:" %}<br>
+  <code>{{ secret }}</code>
+</p>
+<form method="post" id="mfa-setup">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">{% trans "Bestätigen und einschalten" %}</button>
+</form>
+{% endif %}
+
+<form method="post" action="{% url 'logout' %}" id="logout">
+  {% csrf_token %}
+  <button type="submit">{% trans "Abmelden" %}</button>
+</form>
+{% endblock %}

@@ -16,6 +16,7 @@ dependencies = [
   "django-import-export",
   "django-json-widget",
   "django-model-utils",
+  "django-otp>=1.8.1",
   "django-sesame[ua]",
   "django-storages",
   "djangorestframework",
@@ -39,7 +40,9 @@ dependencies = [
   "redis",
   "requests",
   "selenium",
-  "sentry-sdk",
+  "qrcode",
+  # 3.0 dropped profiles_sample_rate, which core/settings.py passes.
+  "sentry-sdk<3",
   "tablib",
   "tika",
   "uvicorn[standard]",
@@ -48,7 +51,7 @@ dependencies = [
   # and upload_records(); 1.15 still speaks to it.
   "qdrant-client>=1.15,<1.16",
   "whitenoise[brotli]",
-  "sentry-sdk[django]",
+  "sentry-sdk[django]<3",
   "djangorestframework-api-key",
   "docling",
   "docling-core[chunking-openai]",

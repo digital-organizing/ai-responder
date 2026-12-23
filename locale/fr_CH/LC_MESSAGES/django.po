@@ -143,3 +143,69 @@ msgstr "Titre"
 #: context/templates/context/update_document.html:11
 msgid "Inhalt"
 msgstr "Contenu"
+
+msgid "Zwei-Faktor-Authentifizierung"
+msgstr "Authentification à deux facteurs"
+
+msgid "Bestätigungscode"
+msgstr "Code de confirmation"
+
+msgid "Der 6-stellige Code aus der Authenticator-App."
+msgstr "Le code à 6 chiffres de l'application d'authentification."
+
+msgid "Zu viele falsche Codes. Bitte kurz warten und erneut versuchen."
+msgstr "Trop de codes erronés. Veuillez patienter un instant et réessayer."
+
+msgid "Der Code stimmt nicht."
+msgstr "Le code est incorrect."
+
+msgid "Bitte erneut anmelden."
+msgstr "Veuillez vous reconnecter."
+
+msgid "Die Zwei-Faktor-Authentifizierung ist ausgeschaltet."
+msgstr "L'authentification à deux facteurs est désactivée."
+
+msgid "Die Zwei-Faktor-Authentifizierung ist eingerichtet."
+msgstr "L'authentification à deux facteurs est configurée."
+
+msgid "Bestätigen"
+msgstr "Confirmer"
+
+msgid "Abbrechen"
+msgstr "Annuler"
+
+msgid "Die Zwei-Faktor-Authentifizierung ist eingeschaltet. Beim Anmelden braucht es nach dem Passwort zusätzlich den Code aus Ihrer Authenticator-App."
+msgstr "L'authentification à deux facteurs est activée. À la connexion, le code de votre application d'authentification est demandé après le mot de passe."
+
+msgid "Sie ist für alle Konten vorgeschrieben. Wer das Handy verloren hat, meldet sich beim Support."
+msgstr "Elle est obligatoire pour tous les comptes. En cas de perte du téléphone, contactez le support."
+
+msgid "Zum Ausschalten den aktuellen Code eingeben. Wer das Handy verloren hat, meldet sich beim Support."
+msgstr "Pour la désactiver, saisissez le code actuel. En cas de perte du téléphone, contactez le support."
+
+msgid "Ausschalten"
+msgstr "Désactiver"
+
+msgid "Mit der Zwei-Faktor-Authentifizierung braucht es zum Anmelden nebst dem Passwort einen Code aus einer Authenticator-App auf Ihrem Handy, zum Beispiel Google Authenticator, Microsoft Authenticator, 1Password oder Aegis."
+msgstr "Avec l'authentification à deux facteurs, la connexion demande, en plus du mot de passe, un code d'une application d'authentification sur votre téléphone, par exemple Google Authenticator, Microsoft Authenticator, 1Password ou Aegis."
+
+msgid "Sie ist für alle Konten vorgeschrieben: Bitte richten Sie sie jetzt ein, um weiterzuarbeiten."
+msgstr "Elle est obligatoire pour tous les comptes: veuillez la configurer maintenant pour continuer."
+
+msgid "Sie ist freiwillig."
+msgstr "Elle est facultative."
+
+msgid "In der Authenticator-App einen neuen Eintrag hinzufügen und diesen QR-Code scannen."
+msgstr "Dans l'application d'authentification, ajoutez une nouvelle entrée et scannez ce code QR."
+
+msgid "Den 6-stelligen Code, den die App anzeigt, unten eingeben und bestätigen."
+msgstr "Saisissez ci-dessous le code à 6 chiffres affiché par l'application et confirmez."
+
+msgid "Ohne Kamera diesen Schlüssel von Hand eingeben:"
+msgstr "Sans caméra, saisissez cette clé à la main:"
+
+msgid "Bestätigen und einschalten"
+msgstr "Confirmer et activer"
+
+msgid "Abmelden"
+msgstr "Se déconnecter"

@@ -1,3 +1,4 @@
+from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse, JsonResponse
 import pandas as pd
 from django.db.models import F, Count, Func
@@ -60,7 +61,13 @@ def export_messages(request):
     
     response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
     response['Content-Disposition'] = 'attachment; filename=messages.xlsx'
-    df.to_excel(response, index=False)
+    with pd.ExcelWriter(response, engine="openpyxl") as writer:
+        df.to_excel(writer, index=False)
+        # Messages are text, also those that start with "=".
+        for row in writer.book.active.iter_rows():
+            for cell in row:
+                if cell.data_type == "f":
+                    cell.data_type = "s"
     return response
 
 
@@ -96,7 +103,7 @@ def thread_detail(request, pk):
         available_bots = ChatBot.objects.filter(group__in=request.user.groups.all())
     thread = Thread.objects.get(pk=pk)
     if thread.bot not in available_bots:
-        raise PermissionError("You do not have access to this thread.")
+        raise PermissionDenied("You do not have access to this thread.")
     context["thread"] = thread
     context["title"] = "Thread"
     return render(request, "insights/thread_detail.html", context)
@@ -112,7 +119,7 @@ def message_detail(request, pk):
     else:
         available_bots = ChatBot.objects.filter(group__in=request.user.groups.all())
     if message.thread.bot not in available_bots:
-        raise PermissionError("You do not have access to this message.")
+        raise PermissionDenied("You do not have access to this message.")
 
     messages = retrieve_questions(message, message.thread.bot)
 

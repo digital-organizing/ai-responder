@@ -9,6 +9,8 @@ from django_json_widget.widgets import JSONEditorWidget
 from django.contrib.auth.admin import UserAdmin, GroupAdmin
 
 from django.contrib.auth.models import User, Group
+from django_otp.plugins.otp_totp.admin import TOTPDeviceAdmin
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from chat.message import store_question
 from chat.models import ChatBot, Field, Message, Thread
@@ -100,7 +102,8 @@ class CustomUserAdmin(UserAdmin):
         if request.user.is_superuser:
             return qs
         return qs.filter(
-            Q(groups__in=request.user.groups.all()) | Q(groups__isnull=True)
+            Q(groups__in=request.user.groups.all()) | Q(groups__isnull=True),
+            is_superuser=False,
         ).distinct()
 
     def get_readonly_fields(self, request, obj=None):
@@ -145,3 +148,24 @@ admin.site.register(User, CustomUserAdmin)
 
 admin.site.unregister(Group)
 admin.site.register(Group, CustomGroupAdmin)
+
+
+class AuthenticatorAdmin(TOTPDeviceAdmin):
+    """Superusers remove a lost authenticator here. Users set theirs up on
+    their own page (core/mfa.py); the secrets stay hidden."""
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_active and request.user.is_superuser
+
+    has_delete_permission = has_view_permission
+    has_module_permission = has_view_permission
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+admin.site.unregister(TOTPDevice)
+admin.site.register(TOTPDevice, AuthenticatorAdmin)

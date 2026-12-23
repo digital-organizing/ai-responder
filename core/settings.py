@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 env = environ.Env()
 
@@ -23,15 +24,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
-SECRET_KEY = env("SECRET_KEY", default="secret")
+DEBUG = env.bool("DEBUG", default=False)
 
-DEBUG = env("DEBUG", default=True)
+SECRET_KEY = env("SECRET_KEY", default="secret" if DEBUG else "")
+if not DEBUG and SECRET_KEY in ("", "secret"):
+    raise ImproperlyConfigured("Set SECRET_KEY, or DEBUG=on for local development.")
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["*"])
 
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_HOSTS", default=[])
 
 CORS_ALLOW_ALL_ORIGINS = env.bool("CORS_ALLOW_ALL_ORIGINS", default=DEBUG)
+
+# Browsers send the login cookies over HTTPS only; DEBUG is local, over HTTP.
+SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=not DEBUG)
+CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=not DEBUG)
 
 ADMINS = [x.split(":") for x in env.list("DJANGO_ADMINS", default=[])]
 
@@ -59,6 +66,8 @@ INSTALLED_APPS = [
     "baton.autodiscover",
     "django_json_widget",
     "rest_framework_api_key",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
 ]
 
 MIDDLEWARE = [
@@ -70,6 +79,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
+    "core.mfa.MfaRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -251,6 +262,20 @@ BATON = {
         },
         {
             "type": "app",
+            "name": "otp_totp",
+            "label": "Authenticators",
+            "icon": "phonelink_lock",
+            "default_open": False,
+            "models": ({"name": "totpdevice", "label": "Authenticators"},),
+        },
+        {
+            "type": "free",
+            "label": "Zwei-Faktor-Authentifizierung",
+            "icon": "security",
+            "url": "/accounts/mfa/",
+        },
+        {
+            "type": "app",
             "name": "authtoken",
             "label": "API Tokens",
             "icon": "key",
@@ -298,6 +323,12 @@ BATON = {
 SELENIUM_URL = "http://selenium-hub:4444"
 
 LOGIN_REDIRECT_URL = "/"
+
+# Two-factor login with an authenticator app (core/mfa.py): optional per user,
+# or needed by everybody who logs in when MFA_REQUIRED is on.
+MFA_REQUIRED = env.bool("MFA_REQUIRED", default=False)
+OTP_TOTP_ISSUER = "AI Toolbox"
+OTP_ADMIN_HIDE_SENSITIVE_DATA = True
 
 
 POSTHOG_KEY = env("POSTHOG_KEY", default="")

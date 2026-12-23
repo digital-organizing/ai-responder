@@ -10,6 +10,7 @@ services:
     env_file:
       - ./.env
     environment:
+      - DEBUG=on
       - DATABASE_URL=postgres://$POSTGRES_USER:$POSTGRES_PASSWORD@$SQL_HOST/$POSTGRES_DB
 
   celery-beat:
@@ -21,6 +22,7 @@ services:
       - .:/home/app/web/
       - model_cache:/home/app/web/.cache/
     environment:
+      - DEBUG=on
       - DATABASE_URL=postgres://$POSTGRES_USER:$POSTGRES_PASSWORD@$SQL_HOST/$POSTGRES_DB
 
   celery:
@@ -32,6 +34,7 @@ services:
       - .:/home/app/web/
       - model_cache:/home/app/web/.cache/
     environment:
+      - DEBUG=on
       - DATABASE_URL=postgres://$POSTGRES_USER:$POSTGRES_PASSWORD@$SQL_HOST/$POSTGRES_DB
 
   redis:
