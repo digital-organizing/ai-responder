@@ -33,7 +33,8 @@ RUN chown -R app:app /static ${APP_HOME}
 # change to the app user
 USER app
 
-RUN python manage.py collectstatic --noinput && python manage.py compilemessages
+# The settings need a key to load; this one is for these two commands only.
+RUN export SECRET_KEY=only-for-the-build && python manage.py collectstatic --noinput && python manage.py compilemessages
 
 ENTRYPOINT ["/home/app/web/entrypoint.sh"]
 
