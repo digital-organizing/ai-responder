@@ -39,6 +39,7 @@ from django.core.exceptions import PermissionDenied
 
 from context.search import get_documents, search
 from context.serializers import DocumentSerializer
+from core.mfa import public_view
 
 
 def _check_access(slug: str, user: User):
@@ -48,6 +49,7 @@ def _check_access(slug: str, user: User):
     return c
 
 
+@public_view
 @api_view()
 def query_context(request):
     q = request.GET.get("question")

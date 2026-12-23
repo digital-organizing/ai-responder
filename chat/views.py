@@ -2,7 +2,7 @@
 import json
 
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import BadRequest
+from django.core.exceptions import BadRequest, PermissionDenied
 from django.http import HttpRequest, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import csrf_exempt
@@ -14,6 +14,7 @@ from chat.message import store_question
 from chat.models import ChatBot, Thread, Message
 from context.search import get_documents, search
 from context.serializers import DocumentSerializer
+from core.mfa import public_view
 
 import requests
 import openai
@@ -31,6 +32,14 @@ def pop_question(data: dict) -> str:
     return str(data.pop("question"))
 
 
+def answer_options(bot: ChatBot, data: dict) -> dict:
+    """The form fields that go into an answer: the bot's own fields, and
+    whether to use its tools."""
+    names = {field.slug for field in bot.field_set.all()} | {"tool_choice"}
+    return {name: value for name, value in data.items() if name in names}
+
+
+@public_view
 @csrf_exempt
 @require_POST
 def answer_view(request: HttpRequest, slug):
@@ -47,7 +56,7 @@ def answer_view(request: HttpRequest, slug):
         results = search(bot.context_provider.slug, q, limit=bot.context_limit)
         docs, scores = get_documents(results)
 
-    answer, _ = generate_answer(q, bot, docs, **data)
+    answer, _ = generate_answer(q, bot, docs, **answer_options(bot, data))
 
     message: openai = answer.choices[0].message
     content = message.content or ""
@@ -87,11 +96,14 @@ def form_view(request):
 
 @login_required
 def field_view(request, slug):
-    return render(
-        request, "chat/bot_form.html", {"bot": get_object_or_404(ChatBot, slug=slug)}
-    )
+    bot = get_object_or_404(ChatBot, slug=slug)
+    if not request.user.is_superuser and bot.group not in request.user.groups.all():
+        raise PermissionDenied("You are not allowed to use this bot")
+
+    return render(request, "chat/bot_form.html", {"bot": bot})
 
 
+@public_view
 @csrf_exempt
 def determine_language(request):
     data = request.POST.dict()
@@ -110,11 +122,12 @@ def manage_view(request):
 def manage_chatbot(request, slug):
     bot = get_object_or_404(ChatBot, slug=slug)
     if not bot.group in request.user.groups.all():
-        raise PermissionError("You are not allowed to manage this bot")
+        raise PermissionDenied("You are not allowed to manage this bot")
 
     return render(request, "chat/manage_bot.html", {"bot": bot})
 
 
+@public_view
 @csrf_exempt
 @require_POST
 def thread_init(request, slug):
@@ -130,7 +143,7 @@ def thread_init(request, slug):
         results = search(bot.context_provider.slug, q, limit=10)
         docs, _ = get_documents(results)
 
-    answer, messages = generate_answer(q, bot, docs, **data)
+    answer, messages = generate_answer(q, bot, docs, **answer_options(bot, data))
 
     # Init the thread
     thread = Thread.objects.create(bot=bot)
@@ -169,6 +182,7 @@ def thread_init(request, slug):
     )
 
 
+@public_view
 @csrf_exempt
 def thread_continue(request, slug):
 
@@ -193,7 +207,9 @@ def thread_continue(request, slug):
     thread = Thread.objects.get(pk=data.pop("threadId"))
     messages = thread.messages()
 
-    answer, messages = generate_answer(q, bot, docs, messages=messages, **data)
+    answer, messages = generate_answer(
+        q, bot, docs, messages=messages, **answer_options(bot, data)
+    )
 
     message = answer.choices[0].message
     content = message.content or ""
